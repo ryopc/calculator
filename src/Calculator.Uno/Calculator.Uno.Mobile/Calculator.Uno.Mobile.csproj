@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-macos</TargetFramework>
+    <SingleProject>true</SingleProject>
+    <OutputType>Exe</OutputType>
+    <!-- Display name -->
+    <ApplicationTitle>Calculator</ApplicationTitle>
+    <!-- App Identifier -->
+    <ApplicationId>com.companyname.Calculator</ApplicationId>
+    <ApplicationIdGuid>B43ED3B1-F945-406A-A661-F515538E70DD</ApplicationIdGuid>
+    <!-- Versions -->
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <IsUnoHead>true</IsUnoHead>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net8.0-macos'">14.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)'==''">osx-arm64</RuntimeIdentifier>
+
+    <!-- Release build optimization -->
+    <PublishTrimmed Condition="'$(Configuration)'=='Release'">true</PublishTrimmed>
+    <PublishReadyToRun Condition="'$(Configuration)'=='Release'">true</PublishReadyToRun>
+    <TrimMode Condition="'$(Configuration)'=='Release'">partial</TrimMode>
+    <InvariantGlobalization Condition="'$(Configuration)'=='Release'">true</InvariantGlobalization>
+    <IlcOptimizationPreference Condition="'$(Configuration)'=='Release'">speed</IlcOptimizationPreference>
+
+    <!-- Code signing -->
+    <CodesignEntitlements>Calculator.entitlements</CodesignEntitlements>
+    <CodesignKey>Mac Developer</CodesignKey>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Uno.WinUI" Version="5.1.50" />
+    <PackageReference Include="Uno.WinUI.RemoteControl" Version="5.1.50" Condition="'$(Configuration)'=='Debug'" />
+    <PackageReference Include="Uno.UI.Adapter.Microsoft.Extensions.Logging" Version="5.1.50" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Calculator.Uno\Calculator.Uno.csproj" />
+    <ProjectReference Include="../../Calculator.Core/Calculator.Core.csproj" />
+    <Content Include="../../CalcManager/build/libCalcManager.dylib">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>libCalcManager.dylib</Link>
+    </Content>
+    <!-- Code signing entitlements -->
+    <None Include="Calculator.entitlements">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Calculator.entitlements</Link>
+    </None>
+  </ItemGroup>
+  <Target Name="CopyCalcManagerDylib" AfterTargets="Build">
+    <Copy SourceFiles="../../CalcManager/build/libCalcManager.dylib"
+          DestinationFolder="$(OutputPath)Calculator.app/Contents/MonoBundle/"
+          Condition="Exists('$(OutputPath)Calculator.app/Contents/MonoBundle/')" />
+  </Target>
+  <Target Name="Codesign" AfterTargets="Publish" Condition="'$(Configuration)'=='Release' AND '$(CodesignKey)'!=''">
+    <Exec Command="codesign --deep --force --sign &quot;$(CodesignKey)&quot; --entitlements Calculator.entitlements &quot;$(PublishDir)Calculator.app&quot;" />
+  </Target>
+  <Import Project="..\Calculator.Uno.Base\base.props" />
+</Project>

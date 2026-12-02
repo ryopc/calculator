@@ -10,7 +10,6 @@
 #include "NumberFormattingUtils.h"
 
 using namespace std;
-using namespace concurrency;
 using namespace UnitConversionManager;
 using namespace UnitConversionManager::NumberFormattingUtils;
 
@@ -556,26 +555,27 @@ void UnitConverter::SetViewModelCurrencyCallback(_In_ const shared_ptr<IViewMode
     }
 }
 
-task<pair<bool, wstring>> UnitConverter::RefreshCurrencyRatios()
+std::future<std::pair<bool, std::wstring>> UnitConverter::RefreshCurrencyRatios()
 {
     shared_ptr<ICurrencyConverterDataLoader> currencyDataLoader = GetCurrencyConverterDataLoader();
-    task<bool> loadDataResult;
+    std::future<bool> loadDataResult;
     if (currencyDataLoader != nullptr)
     {
         loadDataResult = currencyDataLoader->TryLoadDataFromWebOverrideAsync();
     }
     else
     {
-        loadDataResult = task_from_result(false);
+        loadDataResult = std::async(std::launch::async, [] { return false; });
     }
 
-    return loadDataResult.then([currencyDataLoader](bool didLoad) {
-        wstring timestamp;
-        if (currencyDataLoader != nullptr)
-        {
-            timestamp = currencyDataLoader->GetCurrencyTimestamp();
-        }
+    bool didLoad = loadDataResult.get();
+    wstring timestamp;
+    if (currencyDataLoader != nullptr)
+    {
+        timestamp = currencyDataLoader->GetCurrencyTimestamp();
+    }
 
+    return std::async(std::launch::async, [didLoad, timestamp] {
         return make_pair(didLoad, timestamp);
     });
 }

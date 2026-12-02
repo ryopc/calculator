@@ -1,0 +1,15 @@
+{
+  "solution": {
+    "path": "Calculator.Uno.sln",
+    "projects": [
+		"Calculator.Uno\\Calculator.Uno.csproj",
+
+		"Calculator.Uno.Mobile\\Calculator.Uno.Mobile.csproj",
+
+
+		"Calculator.Uno.Skia.Gtk\\Calculator.Uno.Skia.Gtk.csproj",
+
+		"Calculator.Uno.Skia.Gtk\\Calculator.Uno.Skia.Gtk.csproj",
+    ]
+  }
+}
